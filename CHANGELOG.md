@@ -1,5 +1,9 @@
 # Cascflow Changelog
 
+## 6.0.0
+
+- **Breaking:** `save_digital_object_file_versions()` no longer publishes the `digital_object`. It takes a `publish` argument: `True` or `False` sets the `digital_object`’s `publish` flag, and the default, `None`, keeps the value the record already has. A caller that publishes, such as Alchemist, has to pass `publish=True` in step with the version bump. Distillery passes nothing, so the `digital_object`s it creates stay unpublished and existing ones keep their setting
+
 ## 5.2.0
 
 - add `find_accession()`, which finds an accession by its whole identifier (for example `2023-00018-FIC`), since ArchivesSpace’s `find_by_id` has no route for accessions. It checks the search index and, for accessions the index hasn’t reached yet, the accessions modified in the last week, and keeps only candidates whose own identifier matches; `accession_identifier()` joins an accession’s identifier parts
