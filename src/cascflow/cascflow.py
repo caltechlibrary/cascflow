@@ -154,7 +154,16 @@ def sort_file_versions(file_versions: list) -> list:
     return sorted(file_versions, key=sort_key)
 
 
-def save_digital_object_file_versions(archival_object, new_file_versions):
+def save_digital_object_file_versions(
+    archival_object, new_file_versions, publish: bool | None = None
+):
+    """Merge `new_file_versions` into the archival object’s digital object.
+
+    `publish` sets the digital object’s own `publish` flag when it is `True`
+    or `False`. With `None`, the flag keeps whatever value the record already
+    has, so a caller that only adds file versions doesn’t change whether the
+    digital object is public.
+    """
     for instance in archival_object["instances"]:
         if "digital_object" in instance.keys():
             # ASSUMPTION: only one digital_object exists per archival_object
@@ -213,7 +222,8 @@ def save_digital_object_file_versions(archival_object, new_file_versions):
             digital_object["digital_object_id"] = our_ark
             digital_object["title"] = archival_object["title"]
             digital_object["file_versions"] = file_versions
-            digital_object["publish"] = True
+            if publish is not None:
+                digital_object["publish"] = publish
             update_digital_object(digital_object["uri"], digital_object).json()
 
 

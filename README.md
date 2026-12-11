@@ -13,7 +13,8 @@ Behavior worth knowing before calling this library:
 
 - [ADR 0002](docs/decisions/0002-file-version-merge-is-keyed-by-uri-and-canonically-ordered.md)
   — `save_digital_object_file_versions()` reorders and relabels what you pass
-  it, and publishes the `digital_object`.
+  it, and changes the `digital_object`’s `publish` flag only when you pass
+  `publish`.
 - [ADR 0003](docs/decisions/0003-the-ocfl-module-writes-only.md) — the `ocfl`
   module writes and does not read or validate.
 - [ADR 0004](docs/decisions/0004-digital-object-id-derives-from-the-ark.md) —

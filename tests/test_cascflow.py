@@ -245,6 +245,69 @@ def test_save_digital_object_file_versions_reorders_into_canonical_use_statement
     ]
 
 
+@pytest.mark.parametrize(
+    ("existing", "publish", "expected"),
+    [
+        # Without `publish`, the digital object keeps its own setting: a new,
+        # unpublished one stays unpublished, and a published one stays
+        # published.
+        (False, None, False),
+        (True, None, True),
+        ("absent", None, "absent"),
+        # A caller that publishes, such as Alchemist, says so.
+        (False, True, True),
+        (True, False, False),
+        ("absent", True, True),
+    ],
+)
+def test_save_digital_object_file_versions_sets_publish_only_when_asked(
+    monkeypatch, existing, publish, expected
+):
+    archival_object = {
+        "title": "A Title",
+        "external_ark_url": "https://n2t.net/ark:99999/b3xq7z",
+        "instances": [
+            {
+                "instance_type": "digital_object",
+                "digital_object": {"ref": "/repositories/2/digital_objects/1"},
+            }
+        ],
+    }
+    current_digital_object = {
+        "uri": "/repositories/2/digital_objects/1",
+        "file_versions": [],
+    }
+    if existing != "absent":
+        current_digital_object["publish"] = existing
+    posted = []
+    monkeypatch.setattr(
+        cascflow_module,
+        "archivesspace_get",
+        lambda uri, params=None: FakeResponse(current_digital_object),
+    )
+    monkeypatch.setattr(
+        cascflow_module,
+        "archivesspace_post",
+        lambda uri, obj: posted.append(obj) or FakeResponse(obj),
+    )
+
+    file_versions = [{"file_uri": "https://vault.example.edu/b3x/q7z/b3xq7z/"}]
+    if publish is None:
+        cascflow_module.save_digital_object_file_versions(
+            archival_object, file_versions
+        )
+    else:
+        cascflow_module.save_digital_object_file_versions(
+            archival_object, file_versions, publish=publish
+        )
+
+    assert len(posted) == 1
+    if expected == "absent":
+        assert "publish" not in posted[0]
+    else:
+        assert posted[0]["publish"] is expected
+
+
 def test_save_digital_object_file_versions_leaves_another_pipelines_entries_published(
     monkeypatch,
 ):

@@ -1,7 +1,7 @@
 # 2. Merge `file_versions` by `file_uri`, in a canonical `use_statement` order
 
 - Status: accepted
-- Date: 2026-07-24 (ordering added in 4.4.0; relabelling in 4.5.0; ownership in 5.1.0)
+- Date: 2026-07-24 (ordering added in 4.4.0; relabelling in 4.5.0; ownership in 5.1.0; caller-chosen `publish` in 6.0.0)
 
 ## Context and Problem Statement
 
@@ -116,8 +116,18 @@ one-time addition to each instance — including instances restored from a
 backup predating it.
 
 Saving `file_version`s has side effects on the `digital_object` itself:
-`digital_object_id` is set from the ARK (ADR 0004), `title` from the archival
-object, and `publish` to `true`. Publishing is not opt-in.
+`digital_object_id` is set from the ARK (ADR 0004) and `title` from the
+archival object.
+
+**Publishing the `digital_object` is the caller’s decision.** Its `publish`
+flag changes only when the caller passes `publish=True` or `publish=False`;
+otherwise it keeps the value it already has. Alchemist publishes, so it passes
+`publish=True`. Distillery writes only unpublished preservation entries and
+passes nothing, so a `digital_object` it creates stays unpublished (as
+`create_digital_object()` leaves it), and one Alchemist already published
+stays published. Making publishing a side effect of every save would let a
+preservation-only run make material public that is meant to be available
+only on request.
 
 ## More Information
 
